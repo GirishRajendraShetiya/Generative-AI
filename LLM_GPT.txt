@@ -1,0 +1,10 @@
+LLM (Large Language Models) - Models used to understand user input (input tokens) and generate human understandable output (output tokens).
+Eg: OpenAI's ChatGPT, Google's Gemini, Anthropic's Claude, etc.
+
+GPT (Generative Pre-trained Transformer) - This is used behind the LLMs to produce the output. All LLMs are basically GPTs only.
+New content is generated based on the training data using the transformer.
+
+All LLMs work on transformers (the base of LLM)
+
+Input token -> Transformer (PREDICT THE NEXT TOKEN) -> Output token
+
