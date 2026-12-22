@@ -6,5 +6,26 @@ New content is generated based on the training data using the transformer.
 
 All LLMs work on transformers (the base of LLM)
 
-Input token -> Transformer (PREDICT THE NEXT TOKEN) -> Output token
+Input token -> Transformer (PREDICT THE NEXT TOKEN) (continuous in loop) -> Output token
 
+The characters human used are mapped to some numbers known as tokens.
+They're different for different LLMs / GPTs, like GPT4's tokenisation would be different than GPT3.5, etc.
+
+Website to validate tokens for various GPT models - Tiktokenizer
+
+Eg:
+gpt-4o
+User: My name is Girish Shetiya
+Token count: 15
+<|im_start|>user<|im_sep|>My name is Girish Shetiya<|im_end|><|im_start|>assistant<|im_sep|>
+200264, 1428, 200266, 5444, 1308, 382, 22018, 1109, 3627, 2832, 2090, 200265, 200264, 173781, 200266
+
+User: My name is Girish Rajendra Shetiya
+Token count: 17
+<|im_start|>user<|im_sep|>My name is Girish Rajendra Shetiya<|im_end|><|im_start|>assistant<|im_sep|>
+200264, 1428, 200266, 5444, 1308, 382, 22018, 1109, 40516, 32364, 3627, 2832, 2090, 200265, 200264, 173781, 200266
+
+Tokenization - Conversion of human understandable language into tokens and predicting the very next token.
+
+Process:
+Input -> Converted to tokens (Tokenization) -> Transformer - Predicts the next token -> De-tokenization of only the predicted tokens -> Output tokens -> Output to the user
