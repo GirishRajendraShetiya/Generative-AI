@@ -29,3 +29,20 @@ Tokenization - Conversion of human understandable language into tokens and predi
 
 Process:
 Input -> Converted to tokens (Tokenization) -> Transformer - Predicts the next token -> De-tokenization of only the predicted tokens -> Output tokens -> Output to the user
+
+pip freeze > requirements.txt - To get the required package list in the provided file name
+
+Transformer architecture:
+
+1. Input Embedding / Vector Embedding - The human understandable characters are converted to machine understandable tokens, post which they get converted to vector embeddings.
+English words are given to the machine in the form of tokens, so to give them their real world (SEMANTIC) meaning, vector embedding takes place.
+
+2. Positional Encoding - Dog ate Cat and Cat ate Dog, both these are different sentences with different meanings, but vector embeddings consists of only numbers, so positional encoding takes place..
+
+3. Self-attention - At this stage, the vector embeddings can communicate with each other and get to know the actual meaning of the word.
+Eg: River bank and ICICI bank, both are having the same word "bank" at the second position, but they're used in different context.
+
+Multi-attention - Different perspectives / observations for a particular scenario.
+
+4. Linear - It's the probability distribution of the next token, like if user said "Hi", highest probability of token to be used with "Hi" would be "Hello" or similar.
+5. Softmax - If linear gives many options, softmax will pick the most probable one
