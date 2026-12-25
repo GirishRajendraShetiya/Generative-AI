@@ -1,0 +1,60 @@
+Ollama can be installed, but it's platform dependent (MacOS / Linux / Windows).
+Instead of this, Docker could be used.
+
+To verify successfull Docker installation: docker
+PS C:\Users\giris> docker --version
+Docker version 29.10.2, build 57d3ebd
+
+To pull image from the docker repository: docker pull <image_name>
+PS C:\Users\giris> docker pull busybox
+Using default tag: latest
+latest: Pulling from library/busybox
+0fbb91084aa0: Pull complete
+4b6f5f3bbe4c: Download complete
+Digest: sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
+Status: Downloaded newer image for busybox:latest
+docker.io/library/busybox:latest
+
+To get the installed images: docker images
+PS C:\Users\giris> docker images
+                                                                                                    i Info →   U  In Use
+IMAGE                  ID             DISK USAGE   CONTENT SIZE   EXTRA
+busybox:latest         850f8d5ddea5        6.8MB         2.23MB
+clinicals_app:latest   f39c86bc816a       1.67GB          425MB    U
+mysql:8.0.15           a7cf659a7647        629MB          136MB    U
+
+
+To validate the installed containers: docker container ps -a
+PS C:\Users\giris> docker container ps -a
+CONTAINER ID   IMAGE           COMMAND                  CREATED         STATUS                       PORTS                               NAMES
+476896cfcb72   clinicals_app   "python manage.py ru…"   13 months ago   Exited (255) 8 minutes ago   0.0.0.0:10555->8000/tcp             clinicals-app
+a30159482f4c   mysql:8.0.15    "docker-entrypoint.s…"   13 months ago   Exited (255) 8 minutes ago   33060/tcp, 0.0.0.0:6666->3306/tcp   docker-mysql
+
+To run the docker image: docker run busybox
+PS C:\Users\giris> docker container ps -a
+CONTAINER ID   IMAGE           COMMAND                  CREATED         STATUS                        PORTS                               NAMES
+005cfff8e75f   busybox         "sh"                     6 seconds ago   Exited (0) 5 seconds ago                                          inspiring_meitner
+476896cfcb72   clinicals_app   "python manage.py ru…"   13 months ago   Exited (255) 15 minutes ago   0.0.0.0:10555->8000/tcp             clinicals-app
+a30159482f4c   mysql:8.0.15    "docker-entrypoint.s…"   13 months ago   Exited (255) 15 minutes ago   33060/tcp, 0.0.0.0:6666->3306/tcp   docker-mysql
+
+Create the Dockerfile -> Build the Docker Image -> Run the Docker Container
+
+To delete the created container: docker container rm <container_ID>
+PS C:\Users\giris> docker container rm 005cfff8e75f
+005cfff8e75f
+PS C:\Users\giris> docker container ps -a
+CONTAINER ID   IMAGE           COMMAND                  CREATED         STATUS                        PORTS                               NAMES
+476896cfcb72   clinicals_app   "python manage.py ru…"   13 months ago   Exited (255) 18 minutes ago   0.0.0.0:10555->8000/tcp             clinicals-app
+a30159482f4c   mysql:8.0.15    "docker-entrypoint.s…"   13 months ago   Exited (255) 18 minutes ago   33060/tcp, 0.0.0.0:6666->3306/tcp   docker-mysql
+
+To run the ollama container in detached mode (-d) and mount a volume (-v) with exposing the port (-p)
+PS C:\Users\giris> docker run -d -v ollama:/root/.ollama -p 11434:11434 --name ollama ollama/ollama
+8565924c72f3207d0d5f5304feae6b7ae72822e7bbec2ba4a702e7b51ab54ef0
+
+Go to http://localhost:11434/ to verify if the ollama is running
+
+Ollama is running in the back-end via Docker, to get the front-end, open webui is used.
+docker run -d -p 3000:8080 --add-host=host.docker.internal:host-gateway -v open-webui:/app/backend/data -e WEBUI_SECRET_KEY=your-secret-key --name open-webui --restart always ghcr.io/open-webui/open-webui:main
+
+To verify the connection between Ollama and OpenWebUI, go to http://localhost:3000/settings/admin/connections  (Settings > Connections) and validate the http://host.docker.internal:11434
+The port number is same as that of ollama, which is 11434
