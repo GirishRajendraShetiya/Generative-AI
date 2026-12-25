@@ -1,0 +1,9 @@
+Suppose a system is present, where there are several servers (Payment, Orders, Authentication, etc.) and databases (MongoDB, PostgresSQL).
+The users connect with this microservice architecture for their day-to-day activities including order placement, making payments, fetching relevant data from the servers.
+
+But in some cases, if they're unable to proceed further, they would connect with the support team to get their work done.
+
+Now, here comes the significance of agents.
+In place of the support team, somehow the LLMs need to be trained to connect to the databases, services and also to the users and perform the tasks which were usually done by the support team.
+
+The support team will be replaced by the agents which use LLMs to resolve the user queries.
