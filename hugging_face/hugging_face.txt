@@ -1,0 +1,6 @@
+Hugging face is the Github of all the LLMs.
+It consists of models, spaces (to test the models), datasets (to feed the data).
+
+Hugging face can also be used to fine-tune the models, unlike Ollama, which can only be used to run LLMs locally.
+
+Need to login to hugging face: hf auth login
