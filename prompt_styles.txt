@@ -1,0 +1,17 @@
+# Prompt styles
+
+# Alpaca Prompt
+### Instructions: <SYSTEM_PROMPT>\n
+
+### Input: <USER_QUERY>
+
+### Response: \n
+
+# ChatML - widely used
+{
+    "role": "system" | "user" | "assistant"
+    "content": "string"
+}
+
+# INST - mostly used by the Llama-2 models
+<INST>user_query</INST>
