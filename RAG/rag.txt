@@ -1,0 +1,33 @@
+RAG - Retrieval Augmented Generation
+It's an AI framework combining the stength of LLM with external source of information.
+
+As an example, an organization has many documents which needs to be referenced every time for regular tasks.
+Here comes the role of RAG, the LLM goes through all the documents at once and provide the answers to the queries asked.
+
+Naive approach - A system prompt is given and then queries are asked.
+The data is converted to text, then a system prompt is given on which questions are asked.
+
+Problems:
+1. Cost (API calling due to huge amount of data)
+2. Token window context size is limited
+
+Indexing and Retrieval approach - In indexing, users provide the data to the system, and in retrieval phase, chatting is done with the data
+
+Indexing phase
+1. Chunking (splitting the data into pages / paragraphs)
+2. For every chunk, vector embeddings are created. (to create vector embeddings, an embedding model is to be used).
+3. These vector embeddings are stored in specialized databases, called vector databases (Eg: PineCone, Chroma, PG Vector, QDrant - these are open source).
+4. It'll store the chunk along with it's vectors, even the metadata.
+
+Retrieval phase
+1. Using the user's query, vector embeddings are created (of what user is trying to ask) using the embedding model.
+2. A query known as Vector Similarity Search is done on the vector database where the vector embeddings are stored in the indexing phase. Only the relevant chunks are given as output.
+3. The output of the above query (which would be the chunks) is given to the LLM.
+4. The LLM processes the request and answers the user's initial query.
+
+The above 2 steps are the RAG pipeline.
+
+The QDrant vector database can be build using the docker-compose.yml
+docker compose up - command to up the database
+
+LangChain - has a lot of utilities for AI development (to prepare chunks of data, to connect with the vector databases and embedding models)
