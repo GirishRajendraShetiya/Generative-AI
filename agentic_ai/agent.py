@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 from typing import Optional
 
 import os, json, requests
+import subprocess
 
 load_dotenv()
 
@@ -13,6 +14,25 @@ client = OpenAI(
     api_key=os.getenv("GEMINI_API_KEY"),
     base_url="https://generativelanguage.googleapis.com/v1beta/openai/"
 )
+
+def run_command(cmd):
+    result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+    if result.returncode == 0:
+        return result.stdout or "Command executed successfully."
+    return f"Error (exit code {result.returncode}): {result.stderr}"
+
+def write_file(input_str):
+    # Expects a JSON string like: {"path": "todo_app/index.html", "content": "..."}
+    try:
+        data = json.loads(input_str)
+        path = data["path"]
+        content = data["content"]
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(content)
+        return f"Successfully wrote {path}"
+    except Exception as e:
+        return f"Error writing file: {e}"
 
 def get_weather(city):
     url = f"https://wttr.in/{city.lower()}?format=%C+%t"
@@ -24,7 +44,9 @@ def get_weather(city):
     return "Something went wrong"
 
 available_tools = {
-    "get_weather": get_weather
+    "get_weather": get_weather,
+    "run_command": run_command,
+    "write_file": write_file,
 }
 
 SYSTEM_PROMPT = """
@@ -44,10 +66,13 @@ Output JSON format: {"step": "START" | "PLAN" | "OUTPUT" | "TOOL", "content": "s
 
 Available tools:
 get_weather - takes the city name as an input string and returns the weather information of that city.
+run_command - takes the system linux command as a string and executes the command on user's system and returns the output from that command.
+
+write_file - creates or overwrites a file with content. Input must be a valid JSON string: '{"path": "folder/filename", "content": "file contents"}'. Always prefer this over run_command when creating or editing files.
 
 Example 1:
 START: Can you solve 2 + 3 * 5 / 10
-PLAN: {"step": "PLAN", "content": "Seems like the user is interested in Maths"}
+PLAN: {"step": "START", "content": "Seems like the user is interested in Maths"}
 PLAN: {"step": "PLAN", "content": "Looking into the problem, need to solve using the BODMAS rule"}
 PLAN: {"step": "PLAN", "content": "Yes, using here the BODMAS rule is correct"}
 PLAN: {"step": "PLAN", "content": "first we must multiply 3 * 5, which is 15"}
@@ -60,7 +85,7 @@ OUTPUT: {"step": "OUTPUT", "content": "The final answer is 3.5"}
 
 Example 2:
 START: What is the weather of Delhi?
-PLAN: {"step": "PLAN", "content": "Seems like the user is interested in knowing the weather of Delhi in India"}
+PLAN: {"step": "START", "content": "Seems like the user is interested in knowing the weather of Delhi in India"}
 PLAN: {"step": "PLAN", "content": "Let's see if we have any available tool from the list of available tools"}
 PLAN: {"step": "PLAN", "content": "Great, we've get_weather tool available for this query."}
 PLAN: {"step": "PLAN", "content": "I need to call the get_weather for Delhi as input for city"}
