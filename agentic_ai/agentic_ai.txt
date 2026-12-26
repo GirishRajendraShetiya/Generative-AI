@@ -7,3 +7,5 @@ Now, here comes the significance of agents.
 In place of the support team, somehow the LLMs need to be trained to connect to the databases, services and also to the users and perform the tasks which were usually done by the support team.
 
 The support team will be replaced by the agents which use LLMs to resolve the user queries.
+
+LLMs with the tools is an Agent.
