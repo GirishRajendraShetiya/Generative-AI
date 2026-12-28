@@ -1,0 +1,5 @@
+Used to create the workflows / flowcharts of the system.
+
+To install: pip install -U langgraph
+It consists of nodes and edges with state for each node.
+All the nodes can read / modify the state.
