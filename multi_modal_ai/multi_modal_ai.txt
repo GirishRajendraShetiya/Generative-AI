@@ -1,0 +1,1 @@
+Definition - It can process different types of input (text, images, audio, video) and also gives different types of output.

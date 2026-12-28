@@ -71,14 +71,14 @@ Details: Launches a Valkey (Redis-compatible) container running on port 6379:637
 2. main.py
 Purpose: Entry point for running the FastAPI web server.
 Details:
-Loads environment variables using dotenv.2
-Uses uvicorn to serve the FastAPI app imported from server.py on host 127.0.0.1 and port 8080.2
+Loads environment variables using dotenv.
+Uses uvicorn to serve the FastAPI app imported from server.py on host 127.0.0.1 and port 8080.
 3. server.py
 Purpose: Defines the API endpoints for the web server.
 Endpoints:
-GET /: Health-check endpoint returning {"status": "Server is up and running"}.3
+GET /: Health-check endpoint returning {"status": "Server is up and running"}.
 POST /chat: Takes a user query parameter, pushes the process_query task onto the RQ queue asynchronously via queue.enqueue(...), and returns the job_id.
-GET /job-status: Fetches the status/result of a background job given its job_id.3
+GET /job-status: Fetches the status/result of a background job given its job_id.
 4. client/rq_client.py
 Purpose: Initializes the Redis Queue connection.
 Details: Establishes a connection to the Redis server running locally on localhost:6379 and creates a Queue instance to manage background jobs.
