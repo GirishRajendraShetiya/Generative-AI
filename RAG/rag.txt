@@ -31,3 +31,82 @@ The QDrant vector database can be build using the docker-compose.yml
 docker compose up - command to up the database
 
 LangChain - has a lot of utilities for AI development (to prepare chunks of data, to connect with the vector databases and embedding models)
+
+The above 2 indexing and retrieval phases takes place synchronously, which in turn takes time to process.
+
+To work in ASYNC, our FastAPI server will take the query from the user, store it in a Queue (data type in System Design, First In First Out).
+The server is available for other tasks / queries during the same time.
+There will be a consumer / processor which will take the query kept in the queue and process it as per the requirement and store it in a database.
+When the user asks for the update on the query asked earlier, the FastAPI server will take the output from the database where the processor has stored the results.
+
+To setup the Queue, Python RQ (Redis Queue) (pip install rq) is used which uses Redis in the backend.
+As redis's open source license has been revoked, a drop-in replacement Valkey would be used.
+
+Set the docker-compose.yml for valkey, create a client.py where the connection is done via Redis. (docker compose up)
+main.py has the uvicorn setup. (python -m RAG_Async_Queue.main)
+server.py has the FastAPI setup.
+worker.py has mostly the retrieval phase of RAG pipeline. (rq worker -w rq.SimpleWorker) - should be ran just one folder above
+
+Enter the query in the post request, take the job_id and paste the same in the get request to view the final result.
+
+Async decoupling: FastAPI immediately accepts the POST request, pushes the job onto the FIFO queue,
+and returns a job_id so the server stays free for other users.
+Background processing: The RQ worker pulls jobs from the queue, runs the heavy RAG retrieval + LLM generation, and stores the result.
+Polling for results: The user calls the GET endpoint with the job_id to retrieve the finished answer once it's ready.
+Valkey as a drop-in replacement: Because Redis changed its licensing, Valkey works seamlessly as a drop-in replacement,
+and the Python redis client connects to it without any code changes.
+Project structure & commands: Your separation of docker-compose.yml, client.py, main.py, server.py, and worker.py—along with running rq worker -w rq.SimpleWorker from the parent folder on Windows—is accurate.
+
+In a basic RQ setup, you don't actually need a separate database for results.
+RQ stores the return value of worker.py directly inside Valkey/Redis under that job_id (usually with a default TTL of ~500 seconds / ~8 minutes).
+You only need a separate database (like PostgreSQL or MongoDB) if you want to save chat history and answers permanently.
+
+RAG indexing vs. retrieval: worker.py handles the retrieval phase (plus LLM generation) is right.
+Just keep in mind that the indexing phase (loading PDFs, chunking, embedding, saving to Qdrant) happens separately beforehand as a one-time or scheduled script.
+
+File-by-File Explanation
+1. docker-compose.yml
+Purpose: Sets up infrastructure services using Docker containers.
+Details: Launches a Valkey (Redis-compatible) container running on port 6379:6379. It serves as the message broker/store for Redis Queue (RQ).
+2. main.py
+Purpose: Entry point for running the FastAPI web server.
+Details:
+Loads environment variables using dotenv.2
+Uses uvicorn to serve the FastAPI app imported from server.py on host 127.0.0.1 and port 8080.2
+3. server.py
+Purpose: Defines the API endpoints for the web server.
+Endpoints:
+GET /: Health-check endpoint returning {"status": "Server is up and running"}.3
+POST /chat: Takes a user query parameter, pushes the process_query task onto the RQ queue asynchronously via queue.enqueue(...), and returns the job_id.
+GET /job-status: Fetches the status/result of a background job given its job_id.3
+4. client/rq_client.py
+Purpose: Initializes the Redis Queue connection.
+Details: Establishes a connection to the Redis server running locally on localhost:6379 and creates a Queue instance to manage background jobs.
+5. queues/worker.py
+Purpose: Handles the core RAG logic executed asynchronously by worker processes.
+Details:
+Initialization: Sets up GoogleGenerativeAIEmbeddings using gemini-embedding-001 and connects to a Qdrant vector database collection named "Learning_RAG" running at http://localhost:6333.
+process_query(query) function:
+Vector Search: Performs a similarity search on vector_db to fetch relevant chunks from stored PDF documents.
+Context Formatting: Formats search results, combining content snippet, page label, and source file location.
+Prompt Construction: Injects the formatted context into a system prompt instructing the model to answer based strictly on the retrieved context and navigate the user to page numbers.
+LLM Generation: Sends the system prompt and user query to the Gemini API (gemini-3.5-flash-lite) via the OpenAI compatibility interface.
+Result Return: Logs and returns the generated answer.
+
+Service Setup:
+Redis/Valkey service runs via Docker Compose on port 6379.
+Qdrant vector database server runs on port 6333 containing index "Learning_RAG".
+Background RQ worker(s) listen on the Redis queue.
+
+Submitting a Query:
+The user sends a request to POST /chat?query=... on the FastAPI server.
+FastAPI enqueues the process_query task into Redis using rq_client.py and returns a job_id.
+
+Background Processing:
+An RQ worker picks up process_query(query) from the queue.
+Worker queries Qdrant DB for relevant chunks matching the query embedding.
+Formats the context into a system prompt containing document text, page numbers, and file sources.
+Calls the Gemini API (gemini-3.5-flash-lite) to produce a grounded response.
+
+Retrieving Results:
+The user polls GET /job-status?job_id=... to check job status and retrieve the final generated answer.
