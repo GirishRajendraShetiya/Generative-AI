@@ -1,0 +1,14 @@
+There are 2 architectures: Speech-to-speech (S2S) and Chain architecture
+
+Speech-to-speech (S2S): Dealing only with the voice, no text.
+
+User audio -> Agent (has the speech-to-speech model which will call other other tools if required) -> Agent audio
+Advantage - Low latency and real time
+Disadvantage - Very very scoped to one thing (can build agent for customer call and customer support separately)
+
+Chained Architecture: Convert user's audio to text and then pass it to the LLM (Speech-To-Text: STT), LLM processes the request,
+returns back the response in text and it's converted again to audio (Text-To-Speech: TTS)
+
+Any LLM could be used - Gemini, Claude, ChatGPT
+
+pip install SpeechRecognition
