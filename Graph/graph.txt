@@ -1,0 +1,38 @@
+It consists of nodes (has data) and are connected via edges.
+
+Types: Directed and Un-Directed
+Graph database - Neo4j
+
+# Wait a few minutes before connecting using these details. Instance status can be viewed at https://console.neo4j.io
+NEO4J_URI=neo4j+s://07ea43bd.databases.neo4j.io
+NEO4J_USERNAME=07ea43bd
+NEO4J_PASSWORD=VDfatxhb_QkIUiaO_cFV5otLnvy_c9zQLmYN7XT9x1Y
+NEO4J_DATABASE=07ea43bd
+AURA_INSTANCEID=07ea43bd
+AURA_INSTANCENAME=Free instance
+
+Neo4j's website - Studio > Query > Connect to Instance
+
+Cypher query is used to communicate with the databases.
+
+CREATE (u:User {name: 'Girish'}) - To create a user with the name as Girish
+CREATE (a:User {name: 'Alex'}) - To create a user with the name as Alex (Note: The letter before :User also needs to be updated)
+
+CREATE (u:Company {name: 'Google'}) - To create a company with the name as Google
+
+MATCH (n) RETURN n - To get all the nodes together (above names and the company), but all are disconnected, not connected.
+
+MATCH (u:User {name: "Alex"}) RETURN u - To return the user whose name is Alex
+
+MERGE (u:User {name: "Girish"}) - [:Employee] -> (c:Company {name: "Google"}) - To create relation between 2 different nodes
+
+To delete any node
+MATCH (n)
+WHERE elementId(n) = "<id>"
+DETACH DELETE n
+
+To merge the created relationships
+MATCH (u:User {name: "Sunny"})
+MATCH (c:Company {name: "Google"})
+
+MERGE (u)-[:Employee]-(c)
