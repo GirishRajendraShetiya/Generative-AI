@@ -1,0 +1,21 @@
+Context window is used to have a conversation with the user.
+If at the start, provided the name, and after some time, asked for the same to the LLM, it won't be able to tell as the context window has changed.
+
+Types of memory
+1. Short-term: While in the session or till the task is completed. Exists only till for a particular period of time.
+Eg: AI agent ordering food, it'll remember the order ID for that specific time period, post which, it'll forget.
+
+2. Long-term: Forever, even after the session is closed. In the database - MongoDB / QDrant / Graph.
+As it's keeping all the conversations, it's growing, hence the below different types are present.
+
+Sub-types in Long-term
+1. Factual - Facts about the user, name, age, etc. Always need to be there in the conversation.
+
+2. Episodic - Has the past interactions of the user, likes / dislikes of that user. SPECIFIC interactions of the user.
+Where the user has gone? / When the user graduated?
+It's on demand, not always. If the user asks something about it, LLM then only provides it, else not.
+Stored in vector datastore (Eg: QDrant), etc.
+
+3. Semantic - Actual facts of the real world. General knowledge.
+
+pip install mem0ai
