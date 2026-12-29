@@ -28,7 +28,7 @@ prompt_template = ChatPromptTemplate.from_messages(
         MessagesPlaceholder("messages")
     ]
 )
-llm_model = prompt_template | client
+llm_model = prompt_template | client  # As the pipe symbol is used, OpenAI can't be used above, instead, ChatOpenAI needs to be used.
 
 graph_builder=StateGraph(State)
 
