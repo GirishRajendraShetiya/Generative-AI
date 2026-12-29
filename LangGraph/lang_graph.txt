@@ -3,3 +3,9 @@ Used to create the workflows / flowcharts of the system.
 To install: pip install -U langgraph
 It consists of nodes and edges with state for each node.
 All the nodes can read / modify the state.
+
+Checkpointing for persistence - In the langgraph.py, if we provide our name in the initial state when invoked, langgraph would be able to get our name,
+but if not provided and asked for the same, it'll not get it from the previous conversations as the state is not persistent.
+
+The state of a thread at a particular point in time is called a checkpoint.
+Checkpoint is a snapshot of the graph state saved at every super-step. For this, MongoDB database (docker-compose.yml >> docker compose up) can be used / MemorySaver of langgraph.
