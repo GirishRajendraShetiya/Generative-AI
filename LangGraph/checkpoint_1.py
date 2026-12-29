@@ -14,7 +14,7 @@ from langgraph.checkpoint.memory import MemorySaver
 load_dotenv()
 
 class State(TypedDict):
-    messages: Annotated[list[AnyMessage], add_messages]
+    messages: Annotated[List[AnyMessage], add_messages]
 
 client = ChatOpenAI(
     model="gemini-3.5-flash-lite",
