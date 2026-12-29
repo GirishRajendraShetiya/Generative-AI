@@ -1,0 +1,8 @@
+MCP (introduced by Anthropic Claude) is used to connect the LLMs to the created tools (which are created in our way) in a STANDARDIZED way.
+You can have MCP PostGres, MCP MongoDB, etc. Due to this, the LLMs would be able to connect with the respective databases / systems in a standard manner.
+
+Key participants in the MCP are: MCP Host, MCP Client, MCP Server
+
+MCP Host - IDE (VS Code, PyCharm, etc.), AI application
+MCP Client - Within the MCP Host / IDE, MCP client is running which maintains a connection to the MCP Server.
+MCP Server - A program that provides context to the MCP Clients (Eg: GitHub, Hugging Face, Deep Wiki, etc.).
