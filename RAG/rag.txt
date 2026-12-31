@@ -42,10 +42,36 @@ When the user asks for the update on the query asked earlier, the FastAPI server
 To setup the Queue, Python RQ (Redis Queue) (pip install rq) is used which uses Redis in the backend.
 As redis's open source license has been revoked, a drop-in replacement Valkey would be used.
 
+First, run the docker compose up for the vector datastore qdrant.
 Set the docker-compose.yml for valkey, create a client.py where the connection is done via Redis. (docker compose up)
 main.py has the uvicorn setup. (python -m RAG_Async_Queue.main)
 server.py has the FastAPI setup.
 worker.py has mostly the retrieval phase of RAG pipeline. (rq worker -w rq.SimpleWorker) - should be ran just one folder above
+
+Client / frontend
+    │ HTTP
+    ▼
+Uvicorn (ASGI server running the app)
+    ▼
+FastAPI
+    │ enqueue job
+    ▼
+Valkey (RQ queue)
+    │ worker reads job
+    ▼
+RQ worker ─────────► Qdrant (direct connection for vector search)
+    │
+    └── stores job result in Valkey
+
+Uvicorn isn’t the frontend; it serves the FastAPI backend.
+The RQ worker gets jobs from Valkey, then worker.py talks directly to Qdrant.
+FastAPI can later retrieve the job result from Valkey.
+
+User asks query via FastAPI
+FastAPI enqueues the query/task in RQ using Valkey. RQ creates the job ID and Valkey returns it to FastAPI which is returned to the user.
+The worker picks the task from Valkey and searches for the answer in QDrant.
+After receiving the relevant data and processing, the answer is stored in Valkey.
+User can now using the job ID ask to FastAPI for the answer, and FastAPI gets the answer from Valkey.
 
 Enter the query in the post request, take the job_id and paste the same in the get request to view the final result.
 
